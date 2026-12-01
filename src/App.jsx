@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Play, Mail, Instagram, Linkedin, ChevronRight, X, Upload, Scissors, MessageSquare, Send } from 'lucide-react';
 import { videos, showreel } from './data/videos';
+import { feedbacks } from './data/feedbacks';
 
 // --- TEXTOS (PT-BR / EN) ---
 const translations = {
@@ -10,13 +11,17 @@ const translations = {
       eyebrow: 'Motion Designer & Editor de Vídeo',
       title1: 'Vídeos que fazem',
       title2: 'assistir até o fim.',
-      desc: 'Edição e motion para Reels, Shorts, TikTok, VSLs e YouTube — com ritmo, legenda e acabamento de marca.',
+      desc: 'Edito e animo vídeos para marcas e criadores que precisam prender a atenção do primeiro ao último segundo.',
       btnReel: 'Assistir showreel',
       btnWork: 'Ver trabalhos',
     },
     stats: { projects: 'projetos editados', years: 'anos de experiência', views: 'views geradas' },
     clients: 'Marcas e criadores que confiaram',
-    work: { title: 'Trabalhos', subtitle: 'Clique em qualquer vídeo para assistir com som.', all: 'Todos', vertical: 'Vertical', horizontal: 'Horizontal' },
+    work: {
+      title: 'Trabalhos', subtitle: 'Clique em qualquer vídeo para assistir com som.', all: 'Todos', allClients: 'Todos os clientes', vertical: 'Vertical', horizontal: 'Horizontal',
+      types: { motion: 'Motion', edicao: 'Edição' },
+      typeDesc: { all: 'Motion design e edição de vídeo.', motion: 'Animação, motion graphics e efeitos que dão vida à marca.', edicao: 'Cortes, ritmo, legendas e sound design para reter a atenção.' },
+    },
     process: {
       title: 'Como funciona',
       subtitle: 'Você grava, eu cuido do resto.',
@@ -30,7 +35,6 @@ const translations = {
       formats: ['Reels', 'Shorts', 'TikTok', 'Criativos para anúncio', 'VSL', 'YouTube'],
       includesTitle: 'Em todo vídeo',
       includes: ['Cortes estratégicos', 'Legendas dinâmicas', 'Motion graphics', 'Sound design', 'Correção de cor', 'Inserções de imagem e vídeo'],
-      toolsTitle: 'Ferramentas',
     },
     contact: { title1: 'Tem um vídeo', title2: 'para editar?', desc: 'Mande uma mensagem com o que você precisa e eu respondo com prazo e orçamento.', btn: 'Pedir orçamento' },
     footer: 'Motion & Vídeo',
@@ -41,13 +45,17 @@ const translations = {
       eyebrow: 'Motion Designer & Video Editor',
       title1: 'Videos people',
       title2: 'watch to the end.',
-      desc: 'Editing and motion for Reels, Shorts, TikTok, VSLs and YouTube — with pacing, captions and on-brand finish.',
+      desc: 'I edit and animate videos for brands and creators who need to hold attention from the first second to the last.',
       btnReel: 'Watch showreel',
       btnWork: 'See work',
     },
     stats: { projects: 'projects edited', years: 'years of experience', views: 'views generated' },
     clients: 'Brands and creators I have worked with',
-    work: { title: 'Work', subtitle: 'Click any video to watch it with sound.', all: 'All', vertical: 'Vertical', horizontal: 'Horizontal' },
+    work: {
+      title: 'Work', subtitle: 'Click any video to watch it with sound.', all: 'All', allClients: 'All clients', vertical: 'Vertical', horizontal: 'Horizontal',
+      types: { motion: 'Motion', edicao: 'Editing' },
+      typeDesc: { all: 'Motion design and video editing.', motion: 'Animation, motion graphics and effects that bring the brand to life.', edicao: 'Cuts, pacing, captions and sound design that hold attention.' },
+    },
     process: {
       title: 'How it works',
       subtitle: 'You record, I handle the rest.',
@@ -61,20 +69,17 @@ const translations = {
       formats: ['Reels', 'Shorts', 'TikTok', 'Ad creatives', 'VSL', 'YouTube'],
       includesTitle: 'In every video',
       includes: ['Strategic cuts', 'Dynamic captions', 'Motion graphics', 'Sound design', 'Color correction', 'Image and video inserts'],
-      toolsTitle: 'Tools',
     },
     contact: { title1: 'Got a video', title2: 'to edit?', desc: 'Send me a message with what you need and I will reply with timing and a quote.', btn: 'Request a quote' },
     footer: 'Motion & Video',
   },
 };
 
-const TOOLS = ['After Effects', 'Premiere Pro', 'Photoshop', 'Frame.io', 'Veo 3', 'Kling', 'Seedance', 'Nano Banana'];
 const CONTACT = {
   email: 'higorpedrosaa@gmail.com',
   instagram: 'https://www.instagram.com/igoor.motion/',
   linkedin: 'https://www.linkedin.com/in/higorpedrosa1/',
 };
-const BLUE = '#1F6FFF';
 const thumb = (id) => `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
 const thumbFallback = (e, id) => { if (!e.target.dataset.fb) { e.target.dataset.fb = '1'; e.target.src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`; } };
 
@@ -93,29 +98,6 @@ const Reveal = ({ children, delay = 0, className = '' }) => {
       {children}
     </div>
   );
-};
-
-const CountUp = ({ end, suffix = '' }) => {
-  const ref = useRef(null);
-  const [n, setN] = useState(end);
-  useEffect(() => {
-    const el = ref.current;
-    const obs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      obs.disconnect();
-      const t0 = performance.now();
-      const tick = (t) => {
-        const p = Math.min(1, (t - t0) / 1600);
-        setN(Math.round(end * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      setN(0);
-      requestAnimationFrame(tick);
-    }, { threshold: 0.3 });
-    if (el) obs.observe(el);
-    return () => obs.disconnect();
-  }, [end]);
-  return <span ref={ref}>{n}{suffix}</span>;
 };
 
 // Player em tela cheia
@@ -146,7 +128,7 @@ const VideoModal = ({ video, onClose }) => {
           allowFullScreen
         />
       </div>
-      {video.client && (
+      {video.client && !video.hideName && (
         <div className="absolute bottom-4 left-0 right-0 text-center text-white/70 text-xs uppercase tracking-[0.3em] font-display pointer-events-none">{video.client}</div>
       )}
     </div>
@@ -177,34 +159,68 @@ const HeroMosaic = ({ items }) => {
   );
 };
 
-const VideoCard = ({ video, lang, onPlay }) => {
+const VideoCard = ({ video, lang, onPlay, typeLabel }) => {
   const vertical = video.format !== 'horizontal';
   const desc = video.desc?.[lang];
   return (
     <button
       onClick={() => onPlay(video)}
-      className={`group relative w-full overflow-hidden rounded-2xl md:rounded-3xl bg-neutral-900 border border-neutral-800 hover:border-[#1F6FFF]/60 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_60px_-20px_rgba(31,111,255,0.45)] text-left ${vertical ? 'aspect-[9/16]' : 'aspect-video col-span-2'}`}
+      className={`group relative w-full overflow-hidden rounded-2xl md:rounded-3xl bg-neutral-900 border border-white/[0.07] hover:border-[#1F6FFF]/50 transition-all duration-700 ease-out hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(31,111,255,0.35)] text-left ${vertical ? 'aspect-[9/16]' : 'aspect-video col-span-2'}`}
     >
       <img src={thumb(video.youtubeId)} onError={(e) => thumbFallback(e, video.youtubeId)} alt={video.client} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+      {typeLabel && (
+        <span className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-wider backdrop-blur-md ${video.type === 'motion' ? 'bg-[#1F6FFF]/80 text-white' : 'bg-black/50 text-white border border-white/15'}`}>{typeLabel}</span>
+      )}
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-300 group-hover:bg-[#1F6FFF] group-hover:border-[#1F6FFF] group-hover:scale-110">
           <Play fill="currentColor" size={18} className="ml-0.5" />
         </div>
       </div>
       <div className="absolute bottom-0 left-0 right-0 p-3 md:p-5">
-        <div className="text-white font-display font-black uppercase text-sm md:text-lg leading-tight">{video.client}</div>
+        {!video.hideName && <div className="text-white font-display font-black uppercase text-sm md:text-lg leading-tight">{video.client}</div>}
         {desc && <div className="text-neutral-300 text-[11px] md:text-xs mt-1 font-body line-clamp-2">{desc}</div>}
       </div>
     </button>
   );
 };
 
+// Feedback em formato de conversa
+const FeedbackCard = ({ fb, clientLabel }) => (
+  <figure className="group h-full flex flex-col rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.035] to-transparent p-5 md:p-6 hover:border-[#1F6FFF]/40 transition-colors duration-500">
+    <div className="flex-1 flex flex-col items-start gap-1.5">
+      {fb.messages.map((m, i) => {
+        const last = i === fb.messages.length - 1;
+        const onlyEmoji = !/[a-zA-ZÀ-ú]/.test(m);
+        return (
+          <blockquote
+            key={i}
+            className={`relative max-w-full bg-neutral-800/70 text-neutral-100 font-light leading-relaxed px-3.5 py-2.5 rounded-2xl ${i === 0 ? 'rounded-tl-md' : ''} ${onlyEmoji ? 'text-2xl' : 'text-[13px] md:text-sm'}`}
+          >
+            {m}
+            {last && <span className="ml-3 align-bottom text-[10px] text-neutral-500 font-normal whitespace-nowrap">{fb.time}</span>}
+          </blockquote>
+        );
+      })}
+    </div>
+    <figcaption className="mt-6 pt-4 border-t border-white/[0.06] flex items-center gap-3">
+      <span className="w-8 h-8 rounded-full bg-[#1F6FFF]/15 text-[#1F6FFF] flex items-center justify-center font-display font-black text-xs">
+        {(fb.author || clientLabel).charAt(0).toUpperCase()}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-white text-sm font-medium truncate">{fb.author || clientLabel}</span>
+        <span className="block text-neutral-500 text-[10px] uppercase tracking-[0.2em] truncate">{fb.role || 'WhatsApp'}</span>
+      </span>
+    </figcaption>
+  </figure>
+);
+
 // --- PÁGINA ---
 const App = () => {
   const [lang, setLang] = useState(() => (typeof navigator !== 'undefined' && !navigator.language?.startsWith('pt') ? 'en' : 'pt'));
   const [scrolled, setScrolled] = useState(false);
   const [playing, setPlaying] = useState(null);
+  const [tab, setTab] = useState('all');
   const [filter, setFilter] = useState('all');
   const [showAll, setShowAll] = useState(false);
   const t = translations[lang];
@@ -220,23 +236,29 @@ const App = () => {
     return f.length ? f : videos;
   }, []);
 
-  // Filtros: formatos (só se houver os dois) + clientes
-  const clients = useMemo(() => {
+  // Nomes de clientes (ordenados por nº de vídeos), sem os marcados com hideName
+  const clientsOf = (list) => {
     const count = {};
-    videos.forEach((v) => { count[v.client] = (count[v.client] || 0) + 1; });
+    list.filter((v) => !v.hideName).forEach((v) => { count[v.client] = (count[v.client] || 0) + 1; });
     return Object.entries(count).sort((a, b) => b[1] - a[1]).map(([name]) => name);
-  }, []);
-  const hasBothFormats = useMemo(() => new Set(videos.map((v) => v.format)).size > 1, []);
+  };
+  const clients = useMemo(() => clientsOf(videos), []);
+
+  // Abas: Todos / Motion / Edição (só as que têm vídeo)
+  const tabs = ['all', ...['motion', 'edicao'].filter((k) => videos.some((v) => v.type === k))];
+  const inTab = videos.filter((v) => tab === 'all' || v.type === tab);
+  const hasBothFormats = new Set(inTab.map((v) => v.format)).size > 1;
   const filters = [
-    { key: 'all', label: t.work.all },
+    { key: 'all', label: t.work.allClients },
     ...(hasBothFormats ? [{ key: 'f:vertical', label: t.work.vertical }, { key: 'f:horizontal', label: t.work.horizontal }] : []),
-    ...clients.map((c) => ({ key: `c:${c}`, label: c })),
+    ...clientsOf(inTab).map((c) => ({ key: `c:${c}`, label: c })),
   ];
-  const filtered = videos.filter((v) => {
+  const filtered = inTab.filter((v) => {
     if (filter === 'all') return true;
     if (filter.startsWith('f:')) return v.format === filter.slice(2);
     return v.client === filter.slice(2);
   });
+  const changeTab = (k) => { setTab(k); setFilter('all'); setShowAll(false); };
   const LIMIT = 10;
   const visible = showAll || filter !== 'all' ? filtered : filtered.slice(0, LIMIT);
 
@@ -289,7 +311,7 @@ const App = () => {
           </Reveal>
           <Reveal delay={550}>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button onClick={openReel} className="group bg-[#1F6FFF] text-white px-8 py-4 rounded-full font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-3 hover:bg-white hover:text-black transition-all shadow-[0_0_40px_rgba(31,111,255,0.35)]">
+              <button onClick={openReel} className="group bg-[#1F6FFF] text-white px-8 py-4 rounded-full font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-3 hover:bg-white hover:text-black transition-all duration-500 shadow-[0_8px_30px_-8px_rgba(31,111,255,0.5)]">
                 <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center"><Play fill="currentColor" size={11} className="ml-0.5" /></span>
                 {t.hero.btnReel}
               </button>
@@ -298,24 +320,29 @@ const App = () => {
               </a>
             </div>
           </Reveal>
+          <Reveal delay={750}>
+            <div className="mt-14 md:mt-16 inline-flex items-stretch divide-x divide-white/10 border-t border-white/10 pt-6">
+              {[['1000+', t.stats.projects], ['7+', t.stats.years], ['15M+', t.stats.views]].map(([n, label]) => (
+                <div key={label} className="px-5 md:px-10 first:pl-0 last:pr-0">
+                  <div className="font-display font-black text-white text-xl md:text-3xl tracking-tight">{n}</div>
+                  <div className="text-neutral-500 text-[9px] md:text-[10px] uppercase tracking-[0.2em] font-medium mt-1">{label}</div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* NÚMEROS + CLIENTES */}
-      <section className="relative z-10 border-y border-neutral-900 py-10 md:py-14">
-        <div className="container mx-auto px-4 md:px-8">
-          <div className="grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto">
-            {[[1000, '+', t.stats.projects], [7, '+', t.stats.years], [15, 'M+', t.stats.views]].map(([n, s, label]) => (
-              <div key={label}>
-                <div className="font-display font-black text-white text-3xl md:text-5xl"><CountUp end={n} suffix={s} /></div>
-                <div className="text-neutral-500 text-[10px] md:text-xs uppercase tracking-widest font-bold mt-1">{label}</div>
-              </div>
-            ))}
-          </div>
-          <p className="text-center text-neutral-600 text-[10px] uppercase tracking-[0.3em] font-bold mt-10 mb-5">{t.clients}</p>
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-3 md:gap-x-12">
-            {clients.map((c) => (
-              <span key={c} className="font-display font-black uppercase text-neutral-400 text-base md:text-xl tracking-tight">{c}</span>
+      {/* CLIENTES */}
+      <section className="relative z-10 border-y border-white/[0.06] py-7 md:py-8">
+        <div className="container mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center gap-4 md:gap-10">
+          <p className="text-neutral-600 text-[10px] uppercase tracking-[0.3em] font-medium flex-shrink-0">{t.clients}</p>
+          <div className="flex flex-wrap justify-center md:justify-start items-center gap-x-5 gap-y-2 md:gap-x-7">
+            {clients.map((c, i) => (
+              <React.Fragment key={c}>
+                {i > 0 && <span className="w-1 h-1 rounded-full bg-[#1F6FFF]/60" />}
+                <span className="font-display font-bold uppercase text-neutral-400 hover:text-white transition-colors text-xs md:text-sm tracking-[0.15em]">{c}</span>
+              </React.Fragment>
             ))}
           </div>
         </div>
@@ -325,12 +352,28 @@ const App = () => {
       <section id="work" className="relative z-10 py-16 md:py-28 scroll-mt-16">
         <div className="container mx-auto px-4 md:px-8">
           <Reveal>
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-6">
               <div>
+                <p className="text-[#1F6FFF] text-[10px] md:text-[11px] uppercase tracking-[0.3em] font-bold mb-4">01 / Portfolio</p>
                 <h2 className="font-display font-black uppercase text-white text-3xl md:text-5xl tracking-tight">{t.work.title}</h2>
                 <p className="text-neutral-500 text-sm md:text-base mt-2">{t.work.subtitle}</p>
               </div>
+              <div className="flex p-1 rounded-full bg-neutral-900 border border-neutral-800 self-start md:self-auto">
+                {tabs.map((k) => {
+                  const n = k === 'all' ? videos.length : videos.filter((v) => v.type === k).length;
+                  return (
+                    <button
+                      key={k}
+                      onClick={() => changeTab(k)}
+                      className={`px-4 md:px-6 py-2.5 rounded-full font-display font-black uppercase text-xs md:text-sm tracking-wide transition-colors ${tab === k ? 'bg-[#1F6FFF] text-white' : 'text-neutral-400 hover:text-white'}`}
+                    >
+                      {k === 'all' ? t.work.all : t.work.types[k]} <span className={`ml-1 text-[10px] ${tab === k ? 'text-white/70' : 'text-neutral-600'}`}>{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+            <p className="text-neutral-300 text-sm md:text-base mb-5">{t.work.typeDesc[tab]}</p>
             <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap mb-8">
               {filters.map((f) => (
                 <button
@@ -346,7 +389,7 @@ const App = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-5">
             {visible.map((v) => (
-              <VideoCard key={v.youtubeId} video={v} lang={lang} onPlay={setPlaying} />
+              <VideoCard key={v.youtubeId} video={v} lang={lang} onPlay={setPlaying} typeLabel={tab === 'all' ? t.work.types[v.type] : null} />
             ))}
           </div>
 
@@ -360,26 +403,50 @@ const App = () => {
         </div>
       </section>
 
+      {/* FEEDBACKS */}
+      {feedbacks.length > 0 && (
+        <section id="feedbacks" className="relative z-10 py-20 md:py-28 border-t border-white/[0.06] scroll-mt-16">
+          <div className="container mx-auto px-4 md:px-8">
+            <Reveal>
+              <p className="text-[#1F6FFF] text-[10px] md:text-[11px] uppercase tracking-[0.3em] font-bold mb-4">02 / Feedbacks</p>
+              <h2 className="font-display font-black uppercase text-white text-3xl md:text-5xl tracking-tight">
+                {lang === 'pt' ? 'O que dizem os clientes' : 'What clients say'}
+              </h2>
+              <p className="text-neutral-500 text-sm md:text-base mt-2">
+                {lang === 'pt' ? 'Mensagens reais, do jeito que chegaram.' : 'Real messages, as they arrived (in Portuguese).'}
+              </p>
+            </Reveal>
+            <div className="mt-10 md:mt-14 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+              {feedbacks.map((fb, i) => (
+                <Reveal key={i} delay={i * 120} className="h-full">
+                  <FeedbackCard fb={fb} clientLabel={lang === 'pt' ? 'Cliente' : 'Client'} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* COMO FUNCIONA */}
-      <section id="process" className="relative z-10 py-16 md:py-28 bg-neutral-900/30 border-y border-neutral-900 scroll-mt-16">
+      <section id="process" className="relative z-10 py-20 md:py-32 border-t border-white/[0.06] scroll-mt-16">
         <div className="container mx-auto px-4 md:px-8">
           <Reveal>
-            <h2 className="font-display font-black uppercase text-white text-3xl md:text-5xl tracking-tight">{t.process.title}</h2>
-            <p className="text-neutral-500 text-sm md:text-base mt-2 mb-10 md:mb-14">{t.process.subtitle}</p>
+            <p className="text-[#1F6FFF] text-[10px] md:text-[11px] uppercase tracking-[0.3em] font-bold mb-4">03 / {t.process.title}</p>
+            <h2 className="font-display font-black uppercase text-white text-3xl md:text-5xl tracking-tight">{t.process.subtitle}</h2>
           </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-12 md:mb-16">
+          <div className="relative mt-12 md:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {t.process.steps.map((s, i) => {
               const Icon = stepIcons[i];
               return (
-                <Reveal key={i} delay={i * 100}>
-                  <div className="h-full bg-neutral-950 border border-neutral-800 rounded-3xl p-6 md:p-8">
-                    <div className="flex items-center justify-between mb-6">
-                      <span className="w-11 h-11 rounded-xl bg-[#1F6FFF]/10 text-[#1F6FFF] flex items-center justify-center"><Icon size={20} /></span>
-                      <span className="font-mono text-neutral-700 text-sm font-bold">0{i + 1}</span>
+                <Reveal key={i} delay={i * 120}>
+                  <div className="group relative h-full rounded-2xl p-6 md:p-7 bg-gradient-to-b from-white/[0.04] to-transparent border border-white/[0.07] hover:border-[#1F6FFF]/40 transition-colors duration-500">
+                    <div className="flex items-center justify-between mb-10">
+                      <span className="relative w-11 h-11 rounded-full bg-neutral-950 border border-white/10 text-[#1F6FFF] flex items-center justify-center group-hover:bg-[#1F6FFF] group-hover:text-white group-hover:border-[#1F6FFF] transition-colors duration-500"><Icon size={18} strokeWidth={1.75} /></span>
+                      <span className="font-display font-black text-4xl text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)]">0{i + 1}</span>
                     </div>
-                    <h3 className="font-display font-black uppercase text-white text-lg mb-2">{s.t}</h3>
-                    <p className="text-neutral-400 text-sm leading-relaxed">{s.d}</p>
+                    <h3 className="font-display font-black uppercase text-white text-base md:text-lg tracking-wide mb-2">{s.t}</h3>
+                    <p className="text-neutral-400 text-sm leading-relaxed font-light">{s.d}</p>
                   </div>
                 </Reveal>
               );
@@ -387,17 +454,18 @@ const App = () => {
           </div>
 
           <Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
+            <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-2 gap-px bg-white/[0.07] rounded-2xl overflow-hidden border border-white/[0.07]">
               {[
-                [t.process.formatsTitle, t.process.formats, true],
-                [t.process.includesTitle, t.process.includes, false],
-                [t.process.toolsTitle, TOOLS, false],
-              ].map(([title, list, accent]) => (
-                <div key={title}>
-                  <h4 className="text-neutral-500 text-[10px] uppercase tracking-[0.3em] font-bold mb-4">{title}</h4>
-                  <div className="flex flex-wrap gap-2">
+                [t.process.formatsTitle, t.process.formats],
+                [t.process.includesTitle, t.process.includes],
+              ].map(([title, list]) => (
+                <div key={title} className="bg-neutral-950 p-6 md:p-8">
+                  <h4 className="text-neutral-500 text-[10px] uppercase tracking-[0.3em] font-medium mb-5">{title}</h4>
+                  <div className="flex flex-wrap gap-x-4 gap-y-3">
                     {list.map((x) => (
-                      <span key={x} className={`px-3 py-1.5 rounded-full text-xs border ${accent ? 'border-[#1F6FFF]/40 text-white bg-[#1F6FFF]/10' : 'border-neutral-800 text-neutral-300'}`}>{x}</span>
+                      <span key={x} className="flex items-center gap-2 text-sm text-neutral-200 font-light">
+                        <span className="w-1 h-1 rounded-full bg-[#1F6FFF]" />{x}
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -411,9 +479,11 @@ const App = () => {
       <section id="contact" className="relative z-10 py-16 md:py-28 scroll-mt-16">
         <div className="container mx-auto px-4 md:px-8">
           <Reveal>
-            <div className="max-w-4xl mx-auto relative overflow-hidden rounded-[2rem] md:rounded-[3rem] border border-neutral-800 bg-neutral-900 p-8 md:p-16">
-              <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#1F6FFF]/15 rounded-full blur-3xl" />
+            <div className="max-w-5xl mx-auto relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-950 p-8 md:p-16">
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#1F6FFF]/60 to-transparent" />
+              <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[36rem] h-72 bg-[#1F6FFF]/10 rounded-full blur-3xl" />
               <div className="relative">
+                <p className="text-[#1F6FFF] text-[10px] md:text-[11px] uppercase tracking-[0.3em] font-bold mb-5">04 / {t.nav.contact}</p>
                 <h2 className="font-display font-black uppercase text-white text-3xl md:text-6xl tracking-tight leading-[1.05] mb-5">
                   {t.contact.title1}<br /><span className="text-[#1F6FFF]">{t.contact.title2}</span>
                 </h2>
@@ -423,8 +493,8 @@ const App = () => {
                     <Mail size={16} /> {t.contact.btn}
                   </a>
                   <div className="flex gap-3 justify-center">
-                    <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-12 h-12 rounded-full bg-neutral-800 hover:bg-[#1F6FFF] text-white flex items-center justify-center transition-colors"><Instagram size={18} /></a>
-                    <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-12 h-12 rounded-full bg-neutral-800 hover:bg-[#1F6FFF] text-white flex items-center justify-center transition-colors"><Linkedin size={18} /></a>
+                    <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-12 h-12 rounded-full border border-white/10 hover:border-[#1F6FFF] hover:bg-[#1F6FFF] text-white flex items-center justify-center transition-colors duration-500"><Instagram size={18} strokeWidth={1.75} /></a>
+                    <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-12 h-12 rounded-full border border-white/10 hover:border-[#1F6FFF] hover:bg-[#1F6FFF] text-white flex items-center justify-center transition-colors duration-500"><Linkedin size={18} strokeWidth={1.75} /></a>
                   </div>
                 </div>
                 <p className="text-neutral-500 text-xs md:text-sm mt-6 break-all">{CONTACT.email}</p>
@@ -437,7 +507,7 @@ const App = () => {
       <footer className="relative z-10 py-8 border-t border-neutral-900 text-[10px] uppercase tracking-[0.3em] font-bold font-display">
         <div className="container mx-auto px-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-neutral-500">
           <div className="text-white">IGOR <span className="text-[#1F6FFF]">PEDROSA</span></div>
-          <div>© {new Date().getFullYear()} — {t.footer}</div>
+          <div>© {new Date().getFullYear()} · {t.footer}</div>
           <div className="flex gap-6">
             <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
             <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white">LinkedIn</a>
@@ -451,7 +521,9 @@ const App = () => {
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@700;900&family=Inter:wght@300;400;500;700&display=swap');
         .font-display { font-family: 'DM Sans', sans-serif; }
         .font-body { font-family: 'Inter', sans-serif; }
-        html { scroll-behavior: smooth; background: #0a0a0a; }
+        html { scroll-behavior: smooth; background: #0a0a0a; -webkit-font-smoothing: antialiased; }
+        body::after { content: ''; position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: .035;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
         @keyframes colUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
         @keyframes colDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
         .animate-col-up { animation: colUp linear infinite; }
