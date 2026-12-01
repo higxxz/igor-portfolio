@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Play, Mail, Instagram, Linkedin, ChevronRight, X, Upload, Scissors, MessageSquare, Send } from 'lucide-react';
+import { Play, Mail, MessageCircle, Instagram, Linkedin, ChevronRight, X, Upload, Scissors, MessageSquare, Send } from 'lucide-react';
 import { videos, showreel } from './data/videos';
 import { feedbacks } from './data/feedbacks';
 
@@ -36,7 +36,7 @@ const translations = {
       includesTitle: 'Em todo vídeo',
       includes: ['Cortes estratégicos', 'Legendas dinâmicas', 'Motion graphics', 'Sound design', 'Correção de cor', 'Inserções de imagem e vídeo'],
     },
-    contact: { title1: 'Tem um vídeo', title2: 'para editar?', desc: 'Mande uma mensagem com o que você precisa e eu respondo com prazo e orçamento.', btn: 'Pedir orçamento' },
+    contact: { title1: 'Tem um vídeo', title2: 'para editar?', desc: 'Mande uma mensagem com o que você precisa e eu respondo com prazo e orçamento.', btn: 'Pedir orçamento no WhatsApp', waMsg: 'Oi Igor! Vi seu portfólio e quero um orçamento para edição de vídeo.', orEmail: 'ou por e-mail:' },
     footer: 'Motion & Vídeo',
   },
   en: {
@@ -70,13 +70,14 @@ const translations = {
       includesTitle: 'In every video',
       includes: ['Strategic cuts', 'Dynamic captions', 'Motion graphics', 'Sound design', 'Color correction', 'Image and video inserts'],
     },
-    contact: { title1: 'Got a video', title2: 'to edit?', desc: 'Send me a message with what you need and I will reply with timing and a quote.', btn: 'Request a quote' },
+    contact: { title1: 'Got a video', title2: 'to edit?', desc: 'Send me a message with what you need and I will reply with timing and a quote.', btn: 'Get a quote on WhatsApp', waMsg: 'Hi Igor! I saw your portfolio and would like a quote for video editing.', orEmail: 'or by email:' },
     footer: 'Motion & Video',
   },
 };
 
 const CONTACT = {
   email: 'higorpedrosaa@gmail.com',
+  whatsapp: '5588996963054',
   instagram: 'https://www.instagram.com/igoor.motion/',
   linkedin: 'https://www.linkedin.com/in/higorpedrosa1/',
 };
@@ -489,15 +490,15 @@ const App = () => {
                 </h2>
                 <p className="text-neutral-400 text-sm md:text-lg max-w-lg mb-8 md:mb-10">{t.contact.desc}</p>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                  <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center justify-center gap-3 bg-[#1F6FFF] text-white px-8 py-4 rounded-full font-bold uppercase tracking-wider text-xs hover:bg-white hover:text-black transition-all">
-                    <Mail size={16} /> {t.contact.btn}
+                  <a href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(t.contact.waMsg)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-3 bg-[#1F6FFF] text-white px-8 py-4 rounded-full font-bold uppercase tracking-wider text-xs hover:bg-white hover:text-black transition-all">
+                    <MessageCircle size={16} /> {t.contact.btn}
                   </a>
                   <div className="flex gap-3 justify-center">
                     <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-12 h-12 rounded-full border border-white/10 hover:border-[#1F6FFF] hover:bg-[#1F6FFF] text-white flex items-center justify-center transition-colors duration-500"><Instagram size={18} strokeWidth={1.75} /></a>
                     <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-12 h-12 rounded-full border border-white/10 hover:border-[#1F6FFF] hover:bg-[#1F6FFF] text-white flex items-center justify-center transition-colors duration-500"><Linkedin size={18} strokeWidth={1.75} /></a>
                   </div>
                 </div>
-                <p className="text-neutral-500 text-xs md:text-sm mt-6 break-all">{CONTACT.email}</p>
+                <p className="text-neutral-500 text-xs md:text-sm mt-6 flex flex-wrap items-center gap-2"><Mail size={14} /> {t.contact.orEmail} <a href={`mailto:${CONTACT.email}`} className="text-neutral-300 hover:text-white underline underline-offset-4 decoration-white/20 break-all">{CONTACT.email}</a></p>
               </div>
             </div>
           </Reveal>
