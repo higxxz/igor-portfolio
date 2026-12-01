@@ -21,6 +21,9 @@ export const videos = [
   { youtubeId: '4LbKnOoGruY', client: 'Ousy', type: 'motion', format: 'vertical' },
 
   // --- EDIÇÃO ---
+  { youtubeId: 'EGRAlRdJLdk', client: 'DuBrasil', type: 'edicao', format: 'vertical', featured: true },
+  { youtubeId: 'sOFBeCTlhfI', client: 'DuBrasil', type: 'edicao', format: 'vertical', featured: true },
+  { youtubeId: 'QyzGIbOuJqk', client: 'DuBrasil', type: 'edicao', format: 'vertical' },
   { youtubeId: 'elCPx5T6AVE', client: 'Edu Toledo', type: 'edicao', format: 'vertical', featured: true },
   { youtubeId: 'vtfNTH9MawM', client: 'Obranding', type: 'edicao', format: 'vertical', featured: true },
   { youtubeId: 'g2rg-fIaGsk', client: 'Phibo', type: 'edicao', format: 'vertical', featured: true },
@@ -39,4 +42,4 @@ export const videos = [
 
 // Showreel: quando tiver, coloque o ID do YouTube aqui (ex.: 'abc123XYZ')
 // e o formato. Enquanto for null, o botão "Assistir showreel" abre o 1º vídeo.
-export const showreel = null; // { youtubeId: '...', format: 'horizontal' }
+export const showreel = { youtubeId: 'LY3FchJJMdM', format: 'vertical', client: 'Showreel' };

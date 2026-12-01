@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Play, Mail, MessageCircle, Instagram, Linkedin, ChevronRight, X, Upload, Scissors, MessageSquare, Send } from 'lucide-react';
+import { Play, Mail, MessageCircle, Instagram, Linkedin, ChevronRight, X, Maximize2, Upload, Scissors, MessageSquare, Send } from 'lucide-react';
 import { videos, showreel } from './data/videos';
 import { feedbacks } from './data/feedbacks';
 
@@ -160,13 +160,38 @@ const HeroMosaic = ({ items }) => {
   );
 };
 
-const VideoCard = ({ video, lang, onPlay, typeLabel }) => {
+const VideoCard = ({ video, lang, onPlay, onExpand, onStop, active, typeLabel }) => {
   const vertical = video.format !== 'horizontal';
   const desc = video.desc?.[lang];
+  const shape = vertical ? 'aspect-[9/16]' : 'aspect-video col-span-2';
+
+  // Tocando no próprio card: some tudo, fica só o vídeo + expandir/fechar
+  if (active) {
+    return (
+      <div className={`relative w-full overflow-hidden rounded-2xl md:rounded-3xl bg-black border border-[#1F6FFF]/60 shadow-[0_24px_50px_-24px_rgba(31,111,255,0.45)] animate-fade-in ${shape}`}>
+        <iframe
+          className="absolute inset-x-0 top-0 w-full h-[calc(100%-2.75rem)]"
+          src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+          title={video.client}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+        <div className="absolute inset-x-0 bottom-0 h-11 flex items-stretch border-t border-white/10 text-white text-[10px] md:text-[11px] font-bold uppercase tracking-wider">
+          <button onClick={() => onExpand(video)} className="flex-1 flex items-center justify-center gap-1.5 hover:bg-[#1F6FFF] transition-colors">
+            <Maximize2 size={13} /> {lang === 'pt' ? 'Expandir' : 'Expand'}
+          </button>
+          <button onClick={onStop} aria-label={lang === 'pt' ? 'Fechar' : 'Close'} className="w-11 flex items-center justify-center border-l border-white/10 hover:bg-white/10 transition-colors">
+            <X size={14} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <button
       onClick={() => onPlay(video)}
-      className={`group relative w-full overflow-hidden rounded-2xl md:rounded-3xl bg-neutral-900 border border-white/[0.07] hover:border-[#1F6FFF]/50 transition-all duration-700 ease-out hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(31,111,255,0.35)] text-left ${vertical ? 'aspect-[9/16]' : 'aspect-video col-span-2'}`}
+      className={`group relative w-full overflow-hidden rounded-2xl md:rounded-3xl bg-neutral-900 border border-white/[0.07] hover:border-[#1F6FFF]/50 transition-all duration-700 ease-out hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(31,111,255,0.35)] text-left ${shape}`}
     >
       <img src={thumb(video.youtubeId)} onError={(e) => thumbFallback(e, video.youtubeId)} alt={video.client} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
@@ -221,6 +246,7 @@ const App = () => {
   const [lang, setLang] = useState(() => (typeof navigator !== 'undefined' && !navigator.language?.startsWith('pt') ? 'en' : 'pt'));
   const [scrolled, setScrolled] = useState(false);
   const [playing, setPlaying] = useState(null);
+  const [inlineId, setInlineId] = useState(null); // vídeo tocando dentro do card
   const [tab, setTab] = useState('all');
   const [filter, setFilter] = useState('all');
   const [showAll, setShowAll] = useState(false);
@@ -259,11 +285,11 @@ const App = () => {
     if (filter.startsWith('f:')) return v.format === filter.slice(2);
     return v.client === filter.slice(2);
   });
-  const changeTab = (k) => { setTab(k); setFilter('all'); setShowAll(false); };
+  const changeTab = (k) => { setTab(k); setFilter('all'); setShowAll(false); setInlineId(null); };
   const LIMIT = 10;
   const visible = showAll || filter !== 'all' ? filtered : filtered.slice(0, LIMIT);
 
-  const openReel = () => setPlaying(showreel || featured[0]);
+  const openReel = () => { setInlineId(null); setPlaying(showreel || featured[0]); };
   const stepIcons = [Upload, Scissors, MessageSquare, Send];
 
   return (
@@ -390,7 +416,16 @@ const App = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-5">
             {visible.map((v) => (
-              <VideoCard key={v.youtubeId} video={v} lang={lang} onPlay={setPlaying} typeLabel={tab === 'all' ? t.work.types[v.type] : null} />
+              <VideoCard
+                key={v.youtubeId}
+                video={v}
+                lang={lang}
+                active={inlineId === v.youtubeId}
+                onPlay={(vid) => setInlineId(vid.youtubeId)}
+                onExpand={(vid) => { setInlineId(null); setPlaying(vid); }}
+                onStop={() => setInlineId(null)}
+                typeLabel={tab === 'all' ? t.work.types[v.type] : null}
+              />
             ))}
           </div>
 
